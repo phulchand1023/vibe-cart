@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id        String   @id @default(uuid())
+  name      String
+  price     Decimal
+  image     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  CartItem  CartItem[]
+}
+
+model Cart {
+  id        String     @id @default(uuid())
+  userId    String     @unique
+  items     CartItem[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model CartItem {
+  id        String  @id @default(uuid())
+  cartId    String
+  productId String
+  name      String
+  price     Decimal
+  qty       Int
+  lineTotal Decimal
+
+  cart    Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([cartId])
+  @@index([productId])
+}
+
+model Receipt {
+  id            String   @id @default(uuid())
+  userId        String
+  itemsJson     Json
+  subtotal      Decimal
+  tax           Decimal
+  total         Decimal
+  customerName  String
+  customerEmail String
+  timestamp     DateTime @default(now())
+}
